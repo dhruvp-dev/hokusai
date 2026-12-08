@@ -50,8 +50,13 @@ export async function captureResponsive(tabId, deviceKey = 'desktop') {
       api.tabs.onUpdated.addListener(onUpdated);
     });
 
-    // Wait brief moment for layout/fonts to settle
-    await new Promise((r) => setTimeout(r, 600));
+    // Wait for fonts and images in the temp tab to settle before capture
+    let scale = 1;
+    try {
+      const readyRes = await api.tabs.sendMessage(tempTabId, { type: 'WAIT_READY' });
+      if (readyRes?.devicePixelRatio) scale = readyRes.devicePixelRatio;
+    } catch (_) {}
+    await new Promise((r) => setTimeout(r, 400));
 
     // Capture visible tab of that window
     const dataUrl = await api.tabs.captureVisibleTab(tempWindow.id, { format: 'png' });
@@ -59,7 +64,7 @@ export async function captureResponsive(tabId, deviceKey = 'desktop') {
     // Close temporary window
     await api.windows.remove(tempWindow.id);
 
-    return { dataUrl, device };
+    return { dataUrl, device, scale };
   } catch (err) {
     console.warn('Responsive popup capture failed, falling back to visible tab:', err);
     if (tempWindow?.id) {

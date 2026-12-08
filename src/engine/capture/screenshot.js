@@ -12,6 +12,7 @@ export async function takeScreenshot(page, { outPath, fullPage }) {
     path: outPath,
     type: 'png',
     fullPage,
+    animations: 'disabled',
   });
   return outPath;
 }

@@ -1,8 +1,8 @@
 const DEFAULTS = {
   frameStyle: 'arc',
   format: 'webp',
-  quality: 90,
-  background: '#0f0f14',
+  quality: 95,
+  background: 'aurora',
   padding: 40,
   autoCopy: false,
   autoDownload: false,

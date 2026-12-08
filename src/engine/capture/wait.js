@@ -45,17 +45,29 @@ export async function waitUntilStable(page, bufferMs = 300, delayMs = 0) {
     // Scrolling is best-effort; continue if the page blocks it
   }
 
-  // 3b. Wait for all image tags to load completely (max 5s)
+  // 3b. Let newly triggered lazy network requests settle after scroll
+  try {
+    await page.waitForLoadState('networkidle', { timeout: 3000 });
+  } catch (err) {
+    // Best-effort
+  }
+
+  // 3c. Wait for all image tags to load and decode completely (max 5s)
   try {
     await page.waitForFunction(() => {
       const images = Array.from(document.images);
-      return images.every((img) => {
-        // If it's complete, it's either loaded or broken.
-        // We accept complete images even if they are broken (naturalWidth === 0)
-        // to prevent hanging on broken assets.
-        return img.complete;
-      });
+      return images.every((img) => img.complete);
     }, null, { timeout: 5000 });
+
+    await page.evaluate(async () => {
+      const decoders = Array.from(document.images)
+        .filter((img) => img.complete && img.naturalWidth > 0 && typeof img.decode === 'function')
+        .map((img) => img.decode().catch(() => {}));
+      await Promise.race([
+        Promise.all(decoders),
+        new Promise((r) => setTimeout(r, 3000)),
+      ]);
+    });
   } catch (err) {
     // Proceed if images take too long (e.g. lazy loaded or slow external images)
   }

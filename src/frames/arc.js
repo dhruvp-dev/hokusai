@@ -1,6 +1,4 @@
-import sharp from 'sharp';
-import { ensureDir } from '../utils/files.js';
-import path from 'path';
+import { composeFramedCard, escapeXml } from './compose.js';
 
 export default class ArcFrame {
   /**
@@ -8,108 +6,51 @@ export default class ArcFrame {
    * @param {Object} params
    * @param {string} params.inputPath - path to raw screenshot
    * @param {string} params.outputPath - path to save framed screenshot
-   * @param {number} params.width - width of viewport
-   * @param {number} params.height - height of viewport
+   * @param {number} params.width - logical width of viewport
+   * @param {number} params.height - logical height of viewport
+   * @param {number} [params.scale=1] - HiDPI scale factor
+   * @param {string} [params.url] - display URL in address bar
    * @param {Object} params.config - frame configuration
    */
-  async render({ inputPath, outputPath, width, height, config }) {
-    const padding = config.padding ?? 40;
-    const titleBarHeight = config.titleBarHeight ?? 44;
-    const cardWidth = width;
-    const cardHeight = height + titleBarHeight;
-    const canvasWidth = cardWidth + padding * 2;
-    const canvasHeight = cardHeight + padding * 2;
-    const cornerRadius = 12;
+  async render({ inputPath, outputPath, width, scale = 1, url, config }) {
+    const baseTitleBarHeight = config.titleBarHeight ?? 44;
+    const urlText = escapeXml(url || 'localhost:8700');
 
-    // 1. Browser Chrome SVG
-    const chromeBg = '#1e1e22';
-    const urlBg = '#2a2a2e';
-    const urlText = 'localhost:8700';
+    await composeFramedCard({
+      inputPath,
+      outputPath,
+      logicalWidth: width,
+      scale,
+      baseTitleBarHeight,
+      baseCornerRadius: 12,
+      cardBg: '#1e1e22',
+      shadowOffset: 8,
+      shadowBlur: 20,
+      shadowOpacity: 0.35,
+      config,
+      buildHeaderSvg: ({ cardWidth, titleBarHeight, scale: s }) => {
+        const chromeBg = '#1e1e22';
+        const urlBg = '#2a2a2e';
+        const urlWidth = Math.min(cardWidth * 0.4, 400 * s);
+        const urlHeight = Math.round(26 * s);
+        const urlX = (cardWidth - urlWidth) / 2;
+        const urlY = (titleBarHeight - urlHeight) / 2;
+        const urlRadius = Math.round(6 * s);
+        const dotR = 6 * s;
+        const dotY = titleBarHeight / 2;
+        const fontSize = Math.round(12 * s);
 
-    const urlWidth = Math.min(cardWidth * 0.4, 400);
-    const urlX = (cardWidth - urlWidth) / 2;
-    const urlY = (titleBarHeight - 26) / 2;
-
-    const chromeSvg = Buffer.from(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="${cardWidth}" height="${titleBarHeight}">
-        <!-- Background -->
-        <rect width="${cardWidth}" height="${titleBarHeight}" fill="${chromeBg}" />
-        
-        <!-- Traffic lights -->
-        <circle cx="20" cy="${titleBarHeight / 2}" r="6" fill="#ff5f56" />
-        <circle cx="40" cy="${titleBarHeight / 2}" r="6" fill="#ffbd2e" />
-        <circle cx="60" cy="${titleBarHeight / 2}" r="6" fill="#27c93f" />
-        
-        <!-- URL Bar -->
-        <rect x="${urlX}" y="${urlY}" width="${urlWidth}" height="26" rx="6" ry="6" fill="${urlBg}" />
-        <text x="${cardWidth / 2}" y="${titleBarHeight / 2 + 4}" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#8e8e93" text-anchor="middle">${urlText}</text>
-      </svg>
-    `);
-
-    // 2. Card corner masking mask
-    const maskSvg = Buffer.from(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="${cardWidth}" height="${cardHeight}">
-        <rect x="0" y="0" width="${cardWidth}" height="${cardHeight}" rx="${cornerRadius}" ry="${cornerRadius}" fill="#000" />
-      </svg>
-    `);
-
-    // 3. Create the rounded card (chrome + screenshot)
-    const cardBase = await sharp({
-      create: {
-        width: cardWidth,
-        height: cardHeight,
-        channels: 4,
-        background: chromeBg
-      }
-    })
-    .composite([
-      { input: chromeSvg, top: 0, left: 0 },
-      { input: inputPath, top: titleBarHeight, left: 0 },
-      { input: maskSvg, blend: 'dest-in', top: 0, left: 0 }
-    ])
-    .png()
-    .toBuffer();
-
-    // 4. Create blurred drop shadow
-    const shadowOffset = 8;
-    const shadowBlur = 20;
-    const shadowOpacity = 0.35;
-
-    const shadowSvg = Buffer.from(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="${canvasWidth}" height="${canvasHeight}">
-        <rect x="${padding}" y="${padding + shadowOffset}" width="${cardWidth}" height="${cardHeight}" rx="${cornerRadius}" ry="${cornerRadius}" fill="rgba(0,0,0,${shadowOpacity})" />
-      </svg>
-    `);
-
-    const blurredShadow = await sharp({
-      create: {
-        width: canvasWidth,
-        height: canvasHeight,
-        channels: 4,
-        background: { r: 0, g: 0, b: 0, alpha: 0 }
-      }
-    })
-    .composite([{ input: shadowSvg, top: 0, left: 0 }])
-    .blur(shadowBlur)
-    .png()
-    .toBuffer();
-
-    // 5. Create final composition
-    await ensureDir(path.dirname(outputPath));
-
-    await sharp({
-      create: {
-        width: canvasWidth,
-        height: canvasHeight,
-        channels: 4,
-        background: config.background ?? '#0f0f14'
-      }
-    })
-    .composite([
-      { input: blurredShadow, top: 0, left: 0 },
-      { input: cardBase, top: padding, left: padding }
-    ])
-    .webp({ quality: config.quality ?? 90 })
-    .toFile(outputPath);
+        return Buffer.from(`
+          <svg xmlns="http://www.w3.org/2000/svg" width="${cardWidth}" height="${titleBarHeight}">
+            <rect width="${cardWidth}" height="${titleBarHeight}" fill="${chromeBg}" />
+            <circle cx="${20 * s}" cy="${dotY}" r="${dotR}" fill="#ff5f56" />
+            <circle cx="${40 * s}" cy="${dotY}" r="${dotR}" fill="#ffbd2e" />
+            <circle cx="${60 * s}" cy="${dotY}" r="${dotR}" fill="#27c93f" />
+            <rect x="${urlX}" y="${urlY}" width="${urlWidth}" height="${urlHeight}" rx="${urlRadius}" ry="${urlRadius}" fill="${urlBg}" />
+            <text x="${cardWidth / 2}" y="${dotY + 4 * s}" font-family="system-ui, -apple-system, sans-serif" font-size="${fontSize}" fill="#8e8e93" text-anchor="middle">${urlText}</text>
+          </svg>
+        `);
+      },
+    });
   }
 }

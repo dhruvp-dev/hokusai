@@ -12,18 +12,20 @@ import Screenshot from '../../models/Screenshot.js';
  */
 export async function applyFrames(screenshots, config, outputManager) {
   const results = [];
-  const quality = config.screenshot?.quality ?? 90;
+  const quality = config.screenshot?.quality ?? 95;
+  const defaultScale = config.screenshot?.scale ?? 2;
 
   for (const shot of screenshots) {
     const finalPath = shot.path.replace('-raw.png', '.webp');
+    const scale = shot.scale ?? defaultScale;
 
     // 1. If viewport is 'full' or framing is disabled or no frame renderer is found
     const frameRenderer = getFrameRenderer(shot.viewport);
 
     if (shot.viewport === 'full' || !config.frame?.enabled || !frameRenderer) {
-      // Just convert raw PNG to final WebP with specified quality
+      // Just convert raw PNG to final WebP with specified quality and smart subsampling
       await sharp(shot.path)
-        .webp({ quality })
+        .webp({ quality, smartSubsample: true })
         .toFile(finalPath);
 
       // Clean up the raw PNG
@@ -34,8 +36,10 @@ export async function applyFrames(screenshots, config, outputManager) {
           viewport: shot.viewport,
           width: shot.width,
           height: shot.height,
+          scale,
           path: finalPath,
           framed: false,
+          url: shot.url,
         })
       );
       continue;
@@ -47,7 +51,9 @@ export async function applyFrames(screenshots, config, outputManager) {
       outputPath: finalPath,
       width: shot.width,
       height: shot.height,
-      config: config.frame,
+      scale,
+      url: shot.url,
+      config: { ...config.frame, quality },
     });
 
     // Clean up the raw PNG
@@ -58,8 +64,10 @@ export async function applyFrames(screenshots, config, outputManager) {
         viewport: shot.viewport,
         width: shot.width,
         height: shot.height,
+        scale,
         path: finalPath,
         framed: true,
+        url: shot.url,
       })
     );
   }

@@ -10,7 +10,8 @@ const config = {
   ],
 
   screenshot: {
-    quality: 90,
+    quality: 95,
+    scale: 2,
     waitBufferMs: 300,
     delay: 0,
   },
@@ -19,7 +20,7 @@ const config = {
     enabled: true,
     shadow: true,
     padding: 40,
-    background: '#0f0f14',
+    background: 'aurora',
     titleBarHeight: 44,
   },
 };
@@ -43,6 +44,20 @@ export function applyCliOverrides(baseConfig, cliArgs) {
     const padding = parseInt(cliArgs.padding, 10);
     if (!isNaN(padding)) {
       merged.frame.padding = padding;
+    }
+  }
+
+  if (cliArgs.scale !== undefined) {
+    const scale = parseFloat(cliArgs.scale);
+    if (!isNaN(scale) && scale >= 1 && scale <= 4) {
+      merged.screenshot.scale = scale;
+    }
+  }
+
+  if (cliArgs.quality !== undefined) {
+    const quality = parseInt(cliArgs.quality, 10);
+    if (!isNaN(quality) && quality >= 1 && quality <= 100) {
+      merged.screenshot.quality = quality;
     }
   }
 

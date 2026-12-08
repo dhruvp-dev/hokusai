@@ -31,10 +31,13 @@ Options:
                                       Example: -u https://example.com -u https://vercel.com
   -v, --viewport <name:widthxheight>  Override or add a viewport configuration (can be specified multiple times).
                                       Example: -v desktop:1920x1080 -v widescreen:2560x1440
-  -b, --background <color>            Override background color (hex, rgb, or CSS color name).
-                                      Example: -b "#ffffff" or -b "rgba(0,0,0,0.5)"
+  -b, --background <preset|color>     Override background preset or CSS color.
+                                      Presets: aurora, mesh, studio, arctic, cream, dotted, dark, hyper, midnight, sunset, glass
+                                      Example: -b mesh or -b "#ffffff"
   -p, --padding <number>              Override padding size in pixels.
                                       Example: -p 60
+  --scale <number>                    Device pixel scale factor (1-4, default: 2 for HiDPI HQ).
+  --quality <number>                  WebP output quality (1-100, default: 95).
   -d, --delay <number>                Wait duration in milliseconds after page load before capture.
                                       Example: -d 1000
   --wait-after-load <number>          Alias for --delay.
@@ -48,7 +51,9 @@ Options:
 Defaults:
   Target Directory:  Current working directory
   Padding:           40px
-  Background:        #0f0f14
+  Background:        aurora
+  Scale:             2x (HiDPI)
+  Quality:           95
   Viewports:         desktop (1440x900), tablet (1024x1366), mobile (390x844)
   Output:            ./screenshots/ (WebP: desktop, tablet, mobile, full)
 
@@ -80,6 +85,8 @@ async function main() {
         viewport: { type: 'string', short: 'v', multiple: true },
         background: { type: 'string', short: 'b' },
         padding: { type: 'string', short: 'p' },
+        scale: { type: 'string' },
+        quality: { type: 'string' },
         delay: { type: 'string', short: 'd' },
         'wait-after-load': { type: 'string' },
         sitemap: { type: 'string', short: 's' },
@@ -182,7 +189,13 @@ async function main() {
   await outputManager.ensureOutputDir();
 
   // 5. Launch Playwright
-  const browser = await chromium.launch({ headless: true });
+  reporter.startSpinner('Launching browser...');
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+  } finally {
+    reporter.stopSpinner();
+  }
   let totalScreenshots = 0;
 
   // 6. Process sites sequentially
@@ -210,14 +223,25 @@ async function main() {
       providerResult = await provider.prepare(site.absolutePath);
       site.url = providerResult.url;
 
-      // Open a fresh page per site
-      page = await browser.newPage();
-      await page.goto(site.url);
+      // Open a fresh page per site with HiDPI scale, initial desktop viewport,
+      // and bypassCSP so strict site CSP policies never block capture helpers.
+      const initialVp = config.viewports[0] || { width: 1440, height: 900 };
+      const scale = config.screenshot?.scale ?? 2;
+      reporter.siteProgress(site, 'Loading page');
+      page = await browser.newPage({
+        viewport: { width: initialVp.width, height: initialVp.height },
+        deviceScaleFactor: scale,
+        bypassCSP: true,
+      });
+      await page.goto(site.url, { waitUntil: 'load' });
 
       // Capture raw screenshots
-      const rawShots = await capture(page, site, config, outputManager);
+      const rawShots = await capture(page, site, config, outputManager, (stage) => {
+        reporter.siteProgress(site, stage);
+      });
 
       // Apply frames & post-processing
+      reporter.siteProgress(site, 'Framing screenshots');
       const finalShots = await applyFrames(rawShots, config, outputManager);
       site.screenshots = finalShots;
       totalScreenshots += finalShots.length;
