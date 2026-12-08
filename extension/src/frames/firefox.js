@@ -8,19 +8,22 @@ export async function renderFirefox(dataUrl, opts = {}) {
   const imgW = img.width;
   const imgH = img.height;
 
-  const bg = opts.background || '#0f0f14';
-  const quality = Number(opts.quality) || 90;
+  const s = Math.max(1, Number(opts.scale) || 1);
+  const bg = opts.background || 'aurora';
+  const quality = Number(opts.quality) || 95;
   const format = opts.format || 'webp';
-  const paddingVal = Number(opts.padding) || 40;
+  const paddingVal = Math.round((Number(opts.padding) || 40) * s);
+  const titleBarH = Math.round(40 * s);
+  const radius = Math.round(8 * s);
 
-  const dims = cardDimensions(imgW, imgH, 40, paddingVal);
+  const dims = cardDimensions(imgW, imgH, titleBarH, paddingVal);
   const { cardWidth, cardHeight, canvasWidth, canvasHeight, titleBarHeight, padding } = dims;
 
   const canvas = createCanvas(canvasWidth, canvasHeight);
   const ctx = canvas.getContext('2d');
 
   // Backdrop
-  drawBackground(ctx, canvasWidth, canvasHeight, bg);
+  drawBackground(ctx, canvasWidth, canvasHeight, bg, s);
 
   // Shadow
   drawShadow(ctx, {
@@ -28,15 +31,15 @@ export async function renderFirefox(dataUrl, opts = {}) {
     y: padding,
     width: cardWidth,
     height: cardHeight,
-    radius: 8,
-    blur: 20,
+    radius,
+    blur: Math.round(20 * s),
     opacity: 0.35,
-    offsetY: 6
+    offsetY: Math.round(6 * s)
   });
 
   // Card Base
   ctx.save();
-  roundRect(ctx, padding, padding, cardWidth, cardHeight, 8);
+  roundRect(ctx, padding, padding, cardWidth, cardHeight, radius);
   ctx.clip();
 
   // Firefox Quantum Dark Header
@@ -46,22 +49,23 @@ export async function renderFirefox(dataUrl, opts = {}) {
   // Nav icons (Back/Forward placeholders)
   const cy = padding + titleBarHeight / 2;
   ctx.fillStyle = '#8f8f9d';
-  ctx.font = '12px system-ui';
-  ctx.fillText('‹  ›  ↻', padding + 16, cy + 4);
+  ctx.font = `${Math.round(12 * s)}px system-ui`;
+  ctx.fillText('‹  ›  ↻', padding + 16 * s, cy + 4 * s);
 
   // Address Bar
-  const urlWidth = cardWidth - 140;
-  const urlX = padding + 80;
-  const urlY = padding + (titleBarHeight - 24) / 2;
-  
+  const urlWidth = cardWidth - Math.round(140 * s);
+  const urlHeight = Math.round(24 * s);
+  const urlX = padding + Math.round(80 * s);
+  const urlY = padding + (titleBarHeight - urlHeight) / 2;
+
   ctx.fillStyle = '#1c1b22';
-  roundRect(ctx, urlX, urlY, urlWidth, 24, 4);
+  roundRect(ctx, urlX, urlY, urlWidth, urlHeight, Math.round(4 * s));
   ctx.fill();
 
   drawText(ctx, opts.url || 'https://mozilla.org', {
-    x: urlX + 16,
+    x: urlX + Math.round(16 * s),
     y: cy,
-    size: 11,
+    size: Math.round(11 * s),
     color: '#fbfbfe',
     align: 'left'
   });

@@ -169,7 +169,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       await settings.set({ background: preset });
 
       if (getState().lastCapture?.dataUrl) {
-        executeCapture(selectedMode);
+        executeCapture(selectedMode, getState().device || 'desktop');
       }
     });
   });
@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       await settings.set({ format });
 
       if (getState().lastCapture?.dataUrl) {
-        executeCapture(selectedMode);
+        executeCapture(selectedMode, getState().device || 'desktop');
       }
     });
   });

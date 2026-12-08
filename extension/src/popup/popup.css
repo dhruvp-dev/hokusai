@@ -690,6 +690,12 @@ html, body {
   transform: scale(1.1);
 }
 
+.swatch-aurora { background: radial-gradient(circle at 20% 20%, #5b21b6, transparent 55%), radial-gradient(circle at 80% 20%, #0ea5e9, transparent 55%), radial-gradient(circle at 70% 80%, #10b981, transparent 55%), #020617; }
+.swatch-mesh { background: radial-gradient(circle at 22% 26%, #e12afb, transparent 55%), radial-gradient(circle at 78% 22%, #00a6f4, transparent 55%), radial-gradient(circle at 26% 78%, #00d492, transparent 55%), radial-gradient(circle at 80% 74%, #ffb900, transparent 55%), #060414; }
+.swatch-studio { background: radial-gradient(circle at 50% 0%, rgba(99,102,241,0.55), transparent 65%), radial-gradient(circle at 50% 50%, rgba(255,255,255,0.22) 1px, transparent 1px), #0b0d13; background-size: 100% 100%, 6px 6px, 100% 100%; }
+.swatch-arctic { background: radial-gradient(circle at 18% 22%, #2563eb, transparent 55%), radial-gradient(circle at 82% 26%, #2dd4bf, transparent 55%), radial-gradient(circle at 52% 84%, #7c3aed, transparent 58%), #05050a; }
+.swatch-cream { background: radial-gradient(circle at 20% 20%, #fde68a, transparent 60%), radial-gradient(circle at 80% 30%, #fdba74, transparent 58%), #f5f0e8; }
+.swatch-dotted { background: linear-gradient(180deg, rgba(93,133,196,0.92) 0%, rgba(162,190,229,0.55) 55%, rgba(248,250,252,0.9) 100%), repeating-conic-gradient(#5d85c4 0% 25%, #f8fafc 0% 50%) 0 0 / 6px 6px; }
 .swatch-dark { background: radial-gradient(circle at 30% 30%, #1e1e24, #0f0f14); }
 .swatch-hyper { background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 50%, #3b82f6 100%); }
 .swatch-midnight { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); }
@@ -1543,7 +1549,11 @@ html[data-style="dub"], [data-style="dub"] body { letter-spacing: 0; }
 }
 
 /* ===== One segmented-control look for Device / Frame / Background / Format ===== */
-.device-grid, .frame-grid, .preset-grid, .chip-row {
+.preset-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 3px; background: var(--c-surface-3); border: none;
+  border-radius: 12px; box-shadow: none;
+}
+.device-grid, .frame-grid, .chip-row {
   display: flex; gap: 2px; padding: 3px; background: var(--c-surface-3); border: none;
   border-radius: 12px; box-shadow: none;
 }
@@ -1805,6 +1815,12 @@ html:root[data-theme="dark"] .action-icon-btn.btn-recent-delete:hover { backgrou
   border-radius: 12px; overflow: hidden; background: #111; transition: padding var(--duration-slow) var(--ease-smooth), background var(--duration-slow) var(--ease-smooth);
   box-shadow: var(--shadow-card);
 }
+.live-stage[data-bg="aurora"] { background: radial-gradient(circle at 18% 18%, rgba(91,33,182,0.72), transparent 58%), radial-gradient(circle at 84% 16%, rgba(14,165,233,0.62), transparent 54%), radial-gradient(circle at 72% 84%, rgba(16,185,129,0.52), transparent 56%), #020617; }
+.live-stage[data-bg="mesh"] { background: radial-gradient(circle at 22% 26%, rgba(225,42,251,0.62), transparent 56%), radial-gradient(circle at 78% 22%, rgba(0,166,244,0.64), transparent 55%), radial-gradient(circle at 26% 78%, rgba(0,212,146,0.52), transparent 54%), radial-gradient(circle at 80% 74%, rgba(255,185,0,0.48), transparent 54%), #060414; }
+.live-stage[data-bg="studio"] { background: radial-gradient(circle at 50% 0%, rgba(99,102,241,0.34), transparent 72%), radial-gradient(circle at 50% 50%, rgba(255,255,255,0.12) 1px, transparent 1px), #0b0d13; background-size: 100% 100%, 12px 12px, 100% 100%; }
+.live-stage[data-bg="arctic"] { background: radial-gradient(circle at 16% 22%, rgba(37,99,235,0.65), transparent 58%), radial-gradient(circle at 84% 26%, rgba(45,212,191,0.52), transparent 55%), radial-gradient(circle at 52% 84%, rgba(124,58,237,0.56), transparent 60%), #05050a; }
+.live-stage[data-bg="cream"] { background: radial-gradient(circle at 18% 18%, rgba(253,230,138,0.72), transparent 62%), radial-gradient(circle at 84% 28%, rgba(253,186,116,0.55), transparent 58%), #f5f0e8; }
+.live-stage[data-bg="dotted"] { background: linear-gradient(180deg, rgba(93,133,196,0.88) 0%, rgba(162,190,229,0.45) 58%, rgba(248,250,252,0.88) 100%), repeating-conic-gradient(#759ad1 0% 25%, #f8fafc 0% 50%) 0 0 / 8px 8px; }
 .live-stage[data-bg="dark"] { background: radial-gradient(circle at 30% 30%, #1e1e24, #0f0f14); }
 .live-stage[data-bg="hyper"] { background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 50%, #3b82f6 100%); }
 .live-stage[data-bg="midnight"] { background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); }

@@ -1,19 +1,26 @@
 /**
  * Injects CSS to disable transitions and animations on the page.
- * 
+ * Best-effort: sites with strict CSP (e.g. style-src 'self') may block inline
+ * style tags; Playwright's `animations: 'disabled'` screenshot option acts as
+ * the protocol-level guarantee.
+ *
  * @param {import('playwright').Page} page
  * @returns {Promise<void>}
  */
 export async function injectAnimationKill(page) {
-  await page.addStyleTag({
-    content: `
-      *, *::before, *::after {
-        animation: none !important;
-        transition: none !important;
-        scroll-behavior: auto !important;
-      }
-    `,
-  });
+  try {
+    await page.addStyleTag({
+      content: `
+        *, *::before, *::after {
+          animation: none !important;
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      `,
+    });
+  } catch (err) {
+    // Best-effort: strict Content-Security-Policy may block inline style tags
+  }
 }
 
 /**

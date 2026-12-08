@@ -7,10 +7,12 @@ export async function renderMinimal(dataUrl, opts = {}) {
   const imgW = img.width;
   const imgH = img.height;
 
-  const bg = opts.background || '#0f0f14';
-  const quality = Number(opts.quality) || 90;
+  const s = Math.max(1, Number(opts.scale) || 1);
+  const bg = opts.background || 'aurora';
+  const quality = Number(opts.quality) || 95;
   const format = opts.format || 'webp';
-  const paddingVal = Number(opts.padding) || 40;
+  const paddingVal = Math.round((Number(opts.padding) || 40) * s);
+  const radius = Math.round(12 * s);
 
   const dims = cardDimensions(imgW, imgH, 0, paddingVal);
   const { cardWidth, cardHeight, canvasWidth, canvasHeight, padding } = dims;
@@ -19,7 +21,7 @@ export async function renderMinimal(dataUrl, opts = {}) {
   const ctx = canvas.getContext('2d');
 
   // Backdrop
-  drawBackground(ctx, canvasWidth, canvasHeight, bg);
+  drawBackground(ctx, canvasWidth, canvasHeight, bg, s);
 
   // Soft shadow
   drawShadow(ctx, {
@@ -27,15 +29,15 @@ export async function renderMinimal(dataUrl, opts = {}) {
     y: padding,
     width: cardWidth,
     height: cardHeight,
-    radius: 12,
-    blur: 24,
+    radius,
+    blur: Math.round(24 * s),
     opacity: 0.35,
-    offsetY: 8
+    offsetY: Math.round(8 * s)
   });
 
   // Rounded image clip
   ctx.save();
-  roundRect(ctx, padding, padding, cardWidth, cardHeight, 12);
+  roundRect(ctx, padding, padding, cardWidth, cardHeight, radius);
   ctx.clip();
   ctx.drawImage(img, padding, padding, cardWidth, cardHeight);
   ctx.restore();

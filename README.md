@@ -99,8 +99,13 @@ hokusai --url https://example.com
 # Capture multiple live website URLs
 hokusai --url https://example.com --url https://vercel.com
 
-# Override the canvas background color (accepts CSS color names, hex codes, or rgb/rgba values)
+# Override the canvas background preset or CSS color
+# Presets: aurora, mesh, studio, arctic, cream, dotted, dark, hyper, midnight, sunset, glass
+hokusai --background mesh
 hokusai --background "#ffffff"
+
+# Adjust HiDPI device scale factor (default: 2) and WebP quality (default: 95)
+hokusai --scale 2 --quality 95
 
 # Change the canvas padding around the device frames
 hokusai --padding 80
@@ -127,8 +132,10 @@ hokusai ./sites -b "#2a2a35" -p 60 -d 500 -v desktop:1920x1080 -v mobile:375x812
 | --- | --- | --- | --- |
 | `--url` | `-u` | `string` | Live website URL to capture. Can be specified multiple times. |
 | `--viewport` | `-v` | `string` | Viewport definition in the format `name:widthxheight`. Can be specified multiple times to override default or add new viewports. |
-| `--background` | `-b` | `string` | Backdrop canvas color. Supports any valid CSS color. |
+| `--background` | `-b` | `string` | Backdrop preset (`aurora`, `mesh`, `studio`, `arctic`, `cream`, `dotted`, `dark`, `hyper`, `midnight`, `sunset`, `glass`) or any valid CSS color. |
 | `--padding` | `-p` | `number` | Padding in pixels around the device frames. |
+| `--scale` | | `number` | HiDPI device scale factor (`1`–`4`, default `2`). |
+| `--quality` | | `number` | WebP output quality (`1`–`100`, default `95`). |
 | `--delay` | `-d` | `number` | Additional wait duration in milliseconds after page load to let animations settle. |
 | `--wait-after-load` | | `number` | Alias for `--delay`. |
 | `--sitemap` | `-s` | `string` | Capture every page in a `sitemap.xml` (URL or local file). Sitemap indexes are followed; pages are sorted by `<priority>`. |

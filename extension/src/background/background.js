@@ -160,7 +160,8 @@ async function handleCapture(type, tabId, optsOverride = {}) {
     quality: options.quality,
     format: options.format,
     url: hostname,
-    device: options.device
+    device: options.device,
+    scale: raw.scale || meta.devicePixelRatio || 1
   });
 
   const captureRecord = {
